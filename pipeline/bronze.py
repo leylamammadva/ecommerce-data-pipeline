@@ -68,5 +68,5 @@ def run(paths: Paths, con: duckdb.DuckDBPyConnection, batch_id: str | None = Non
             ) TO '{target}' (FORMAT parquet)
             """
         )
-        counts[table] = con.sql(f"SELECT count(*) FROM read_parquet('{target}')").fetchone()[0]
+        counts[table] = con.execute(f"SELECT count(*) FROM read_parquet('{target}')").fetchone()[0]
     return counts
