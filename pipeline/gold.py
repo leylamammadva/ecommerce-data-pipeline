@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import duckdb
@@ -26,6 +27,7 @@ def run(paths: Paths, con: duckdb.DuckDBPyConnection) -> dict[str, int]:
 
     # The fact table is partitioned by purchase month so a month can be read without scanning the rest.
     fact_dir = paths.gold / FACT
+    shutil.rmtree(fact_dir, ignore_errors=True)  # a month that vanished from the data must not linger
     con.execute(f"COPY {FACT} TO '{fact_dir.as_posix()}' (FORMAT parquet, PARTITION_BY (purchase_month), OVERWRITE_OR_IGNORE)")
     counts[FACT] = con.execute(f"SELECT count(*) FROM {FACT}").fetchone()[0]
 
